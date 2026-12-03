@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — MindCare</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("mindcare_theme") || "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/admin.css?v=14" />
+</head>
+<body class="login-body">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <h1>MindCare Admin Portal</h1>
+      <p class="login-sub">Sign in to manage your support workspace.</p>
+
+      <div id="login-error" class="alert alert-error"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+            <button id="toggle-pw-btn" class="pw-toggle" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button id="login-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 6px;" type="submit">
+          Sign In
+        </button>
+      </form>
+
+      <p class="login-back" style="margin-top: 16px;">
+        <a href="/">← Return to Support Chat</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("login-form");
+    const errorEl = document.getElementById("login-error");
+    const submitBtn = document.getElementById("login-submit-btn");
+    const pwInput = document.getElementById("password");
+    const togglePwBtn = document.getElementById("toggle-pw-btn");
+
+    togglePwBtn.addEventListener("click", () => {
+      const isHidden = pwInput.type === "password";
+      pwInput.type = isHidden ? "text" : "password";
+      togglePwBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.classList.remove("show");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+      const username = document.getElementById("username").value.trim();
+      const password = pwInput.value;
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || "Invalid username or password.");
+        }
+        window.location.href = "/admin";
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.add("show");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>

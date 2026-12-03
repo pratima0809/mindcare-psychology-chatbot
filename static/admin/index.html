@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — MindCare</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("mindcare_theme") || "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/admin.css?v=14" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <div>
+          <h2>MindCare Admin</h2>
+          <span id="admin-user-label">Signed in</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Admin sections">
+        <button class="nav-btn active" data-tab="stats" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+          <span>Overview &amp; Stats</span>
+        </button>
+        <button class="nav-btn" data-tab="categories" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+            <line x1="7" y1="7" x2="7.01" y2="7"/>
+          </svg>
+          <span>Categories</span>
+        </button>
+        <button class="nav-btn" data-tab="documents" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Documents &amp; Index</span>
+        </button>
+        <button class="nav-btn" data-tab="logs" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Chat Logs</span>
+        </button>
+        <button class="nav-btn" data-tab="settings" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="admin-theme-btn" class="btn btn-sidebar-ghost" type="button">Theme: Dark</button>
+        <a href="/" class="btn btn-sidebar-ghost">Open Chat UI →</a>
+        <button id="logout-btn" class="btn btn-sidebar-danger" type="button">Log Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="global-alert" class="alert"></div>
+
+      <!-- Stats Tab -->
+      <section id="tab-stats" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h1>Overview &amp; Statistics</h1>
+            <p class="page-sub">Live metrics across verified guide answers, general replies, and safety triggers.</p>
+          </div>
+          <button id="refresh-stats-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+        <div class="stats-grid" id="stats-cards"></div>
+        <div class="card">
+          <h3>Chats per Matched Category</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Chats</th>
+                  <th style="width: 45%;">Share</th>
+                </tr>
+              </thead>
+              <tbody id="category-stats-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Tab -->
+      <section id="tab-categories" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>Document Categories</h1>
+            <p class="page-sub">Organize trusted psychology guides by situation or cause.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Create Category</h3>
+          <form id="create-category-form" class="form-row">
+            <div class="form-group" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+              <label for="new-category-name">Category Name</label>
+              <input id="new-category-name" type="text" placeholder="e.g. Workplace burnout" required />
+            </div>
+            <button class="btn btn-primary" type="submit">Add Category</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Existing Categories</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Assigned Documents</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categories-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Documents Tab -->
+      <section id="tab-documents" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>Documents &amp; Vector Index</h1>
+            <p class="page-sub">Upload PDF, HTML, or TXT guides and rebuild ChromaDB embeddings anytime.</p>
+          </div>
+          <button id="reindex-btn" class="btn btn-primary" type="button">Re-index All Documents</button>
+        </div>
+        <div class="card">
+          <h3>Upload Help Document</h3>
+          <form id="upload-doc-form" class="form-row">
+            <div class="form-group" style="min-width: 240px; margin-bottom: 0;">
+              <label for="doc-category">Assigned Category</label>
+              <select id="doc-category" required></select>
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 240px; margin-bottom: 0;">
+              <label for="doc-file">File (PDF, HTML, or TXT)</label>
+              <input id="doc-file" type="file" accept=".pdf,.html,.htm,.txt" required />
+            </div>
+            <button id="upload-submit-btn" class="btn btn-primary" type="submit">Upload &amp; Index</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Indexed Documents</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Document Name</th>
+                  <th>Category</th>
+                  <th>Chunks</th>
+                  <th>Uploaded</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="documents-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat Logs Tab -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>Chat Logs</h1>
+            <p class="page-sub">Filter exchanges by routing path or click any row to inspect the full session.</p>
+          </div>
+        </div>
+        <div class="card">
+          <form id="logs-filter-form" class="form-row">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="filter-fallback">Fallback Used</label>
+              <select id="filter-fallback">
+                <option value="">All</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="filter-crisis">Crisis Flagged</label>
+              <select id="filter-crisis">
+                <option value="">All</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="filter-category">Category</label>
+              <select id="filter-category">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 180px; margin-bottom: 0;">
+              <label for="filter-query">Search Text</label>
+              <input id="filter-query" type="text" placeholder="Search user or assistant text..." />
+            </div>
+            <button class="btn btn-primary" type="submit">Apply Filters</button>
+            <button id="reset-filters-btn" class="btn btn-secondary" type="button">Reset</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User Message</th>
+                  <th>Path</th>
+                  <th>Category</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>Chatbot &amp; Support Settings</h1>
+            <p class="page-sub">Configure matching threshold, fallback policy, assistant prompt, and crisis helpline text.</p>
+          </div>
+        </div>
+        <div class="card">
+          <form id="settings-form">
+            <div class="form-group">
+              <label for="setting-threshold">Similarity Threshold (0.00 – 1.00)</label>
+              <div class="threshold-row">
+                <input id="setting-threshold-range" type="range" min="0" max="1" step="0.01" />
+                <input id="setting-threshold" type="number" step="0.01" min="0" max="1" style="width: 92px;" required />
+              </div>
+              <p class="helper-text">
+                Queries scoring at or above this threshold answer strictly from documents; lower scores trigger fallback or decline.
+              </p>
+            </div>
+            <div class="checkbox-row">
+              <input id="setting-fallback" type="checkbox" />
+              <label for="setting-fallback" style="margin: 0;">Enable General AI Fallback when no document meets threshold</label>
+            </div>
+            <div class="form-group">
+              <label for="setting-system-prompt">Answering System Prompt</label>
+              <textarea id="setting-system-prompt" rows="7" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="setting-helpline">Crisis Helpline Text (returned when safety check triggers)</label>
+              <textarea id="setting-helpline" rows="4" required></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Full Conversation Modal -->
+  <div id="session-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="modal-title">Full Conversation</strong>
+        <button id="close-modal-btn" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm / Input Modal -->
+  <div id="action-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <strong id="action-modal-title">Confirm Action</strong>
+        <button id="action-modal-cancel-x" class="btn btn-secondary btn-sm" type="button">✕</button>
+      </div>
+      <form id="action-modal-form" class="modal-body">
+        <p id="action-modal-message" style="margin: 0;"></p>
+        <input id="action-modal-input" type="text" style="display: none;" />
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+          <button id="action-modal-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+          <button id="action-modal-confirm" class="btn btn-primary btn-sm" type="submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/admin.js?v=14"></script>
+</body>
+</html>

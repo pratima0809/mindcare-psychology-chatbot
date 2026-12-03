@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Environment variables & secrets
+.env
+
+# Local databases & vector store
+data/app.db
+data/app.db-*
+data/chroma/*
+!data/chroma/.gitkeep
+
+# Note: Starter documents in data/documents/ are tracked in git for deployment.
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

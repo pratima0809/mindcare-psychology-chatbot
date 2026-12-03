@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindCare — Compassionate Support</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem("mindcare_theme") || "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/chat.css?v=14" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Clean Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21s-7-4.35-9-9.5C1.2 6.8 5.2 3 9.2 4.6 10.6 5.2 11.5 6.3 12 7.4c.5-1.1 1.4-2.2 2.8-2.8C18.8 3 22.8 6.8 21 11.5 19 16.65 12 21 12 21z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MindCare</h1>
+          <span>Compassionate Support Space</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="voice-select" class="control-select" aria-label="Voice style" title="Choose speaking voice">
+          <option value="en-US-AvaNeural">Voice: Ava</option>
+          <option value="en-US-AriaNeural">Voice: Aria</option>
+          <option value="en-US-AndrewNeural">Voice: Andrew</option>
+          <option value="en-GB-SoniaNeural">Voice: Sonia</option>
+        </select>
+
+        <button id="auto-voice-btn" class="control-btn" type="button" aria-pressed="false" title="Automatically read replies aloud">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span id="auto-voice-label">Voice: Off</span>
+        </button>
+
+        <button id="theme-toggle-btn" class="control-btn" type="button" aria-label="Toggle light or dark theme" title="Switch Light / Dark theme">
+          <span id="theme-toggle-icon" aria-hidden="true"></span>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
+
+        <button id="open-helpline-btn" class="control-btn control-helpline" type="button">
+          Helpline
+        </button>
+
+        <button id="new-chat-btn" class="control-btn" type="button">
+          New Chat
+        </button>
+
+        <a href="/admin" class="control-link">Admin</a>
+      </div>
+    </header>
+
+    <!-- Single Centered Chat Card -->
+    <main class="chat-card">
+      <div id="chat-messages" class="chat-stream" aria-live="polite">
+        <section id="welcome-card" class="welcome-state">
+          <div class="welcome-pill">Safe &amp; Supportive Guidance</div>
+          <h2>Take a breath. What’s weighing on your mind?</h2>
+          <p>
+            Share how you’re feeling in your own words. Responses are grounded in verified mental-health guides
+            so you receive thoughtful, practical support.
+          </p>
+
+          <div id="topic-pills" class="topic-pills" aria-label="Support topics"></div>
+
+          <div class="starter-grid">
+            <button class="starter-tile" type="button" data-prompt="I'm struggling to stop checking my ex's social media after a painful breakup.">
+              <span class="tile-category">Heartbreak</span>
+              <span class="tile-text">Coping after a breakup and letting go of urges</span>
+            </button>
+
+            <button class="starter-tile" type="button" data-prompt="I recently lost someone close to me and feel overwhelmed by grief.">
+              <span class="tile-category">Grief &amp; Loss</span>
+              <span class="tile-text">Moving gently through bereavement and heavy days</span>
+            </button>
+
+            <button class="starter-tile" type="button" data-prompt="I have intense exam pressure and keep procrastinating when I try to study.">
+              <span class="tile-category">Academic Pressure</span>
+              <span class="tile-text">Easing exam anxiety and getting unstuck</span>
+            </button>
+
+            <button class="starter-tile" type="button" data-prompt="I moved to a new city and feel deeply lonely even around people.">
+              <span class="tile-category">Loneliness</span>
+              <span class="tile-text">Taking gentle steps toward connection</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Composer -->
+      <footer class="composer-area">
+        <form id="chat-form" class="composer-box">
+          <textarea
+            id="message-input"
+            rows="1"
+            placeholder="Share what you're going through..."
+            maxlength="4000"
+            required
+          ></textarea>
+          <div class="composer-right">
+            <span id="char-count" class="char-counter">0/4000</span>
+            <button id="send-btn" class="btn-send" type="submit" aria-label="Send message">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </footer>
+    </main>
+
+    <p class="footer-note">
+      Supportive information only — not a substitute for a licensed mental health professional.
+      <button id="footer-helpline-link" class="inline-link" type="button">Need immediate support?</button>
+    </p>
+  </div>
+
+  <!-- Crisis Helpline Modal -->
+  <div id="helpline-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpline-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="helpline-modal-title">Immediate Support &amp; Helpline Resources</h3>
+        <button id="close-helpline-btn" class="close-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-content">
+        <p>
+          If you are feeling overwhelmed, unsafe, or having thoughts of harming yourself, please reach out right
+          away to someone you trust or a trained crisis responder:
+        </p>
+        <div id="helpline-text-box" class="helpline-callout">Loading helpline information...</div>
+        <p class="modal-footnote">
+          If you are in immediate physical danger, please call your local emergency services or visit the nearest hospital emergency department.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/chat.js?v=16"></script>
+</body>
+</html>
